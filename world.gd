@@ -2,7 +2,7 @@
 ## Bootstraps the environment, camera, and procedural hex map.
 extends Node3D
 
-const MAP_RADIUS: int = 18  # hex disc radius (tiles = 3*r^2 + 3*r + 1)
+const MAP_RADIUS: int = 24  # hex disc radius (tiles = 3*r^2 + 3*r + 1)
 const MAP_SEED:   int = 42  # change to get a different layout
 
 var hex_grid: HexGrid
@@ -11,6 +11,10 @@ var tide_manager: TideManager
 var water_surface: WaterSurface
 var turn_manager: TurnManager
 var hud: HudOverlay
+var day_night: DayNightManager
+
+var _sun: DirectionalLight3D
+var _world_env: WorldEnvironment
 
 
 func _ready() -> void:
@@ -20,6 +24,7 @@ func _ready() -> void:
 	_generate_map()
 	_setup_tide()
 	_setup_turns()
+	_setup_day_night()
 	_setup_hud()
 	print("[FMP] Map ready — %d tiles, radius %d, seed %d" \
 		% [hex_grid.tile_count(), MAP_RADIUS, MAP_SEED])
@@ -37,17 +42,17 @@ func _setup_environment() -> void:
 	env.ambient_light_color    = Color(0.50, 0.55, 0.62)
 	env.ambient_light_energy   = 0.55
 
-	var world_env := WorldEnvironment.new()
-	world_env.environment = env
-	add_child(world_env)
+	_world_env = WorldEnvironment.new()
+	_world_env.environment = env
+	add_child(_world_env)
 
 
 func _setup_lighting() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50.0, -35.0, 0.0)
-	sun.light_energy     = 1.4
-	sun.shadow_enabled   = true
-	add_child(sun)
+	_sun = DirectionalLight3D.new()
+	_sun.rotation_degrees = Vector3(-50.0, -35.0, 0.0)
+	_sun.light_energy     = 1.4
+	_sun.shadow_enabled   = true
+	add_child(_sun)
 
 
 func _setup_camera() -> void:
@@ -86,6 +91,15 @@ func _setup_turns() -> void:
 	turn_manager.turn_ended.connect(_on_turn_ended)
 
 
+func _setup_day_night() -> void:
+	day_night = DayNightManager.new()
+	day_night.name = "DayNightManager"
+	day_night.sun       = _sun
+	day_night.world_env = _world_env
+	add_child(day_night)
+	turn_manager.turn_ended.connect(day_night.advance)
+
+
 func _setup_hud() -> void:
 	hud = HudOverlay.new()
 	hud.name = "HUD"
@@ -113,5 +127,6 @@ func _refresh_hud() -> void:
 		tide_manager.turns_until_high(),
 		tide_manager.level_at_next_high(),
 		tide_manager.turns_until_low(),
-		tide_manager.level_at_next_low()
+		tide_manager.level_at_next_low(),
+		day_night.phase
 	)

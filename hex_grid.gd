@@ -9,6 +9,12 @@
 class_name HexGrid
 extends Node3D
 
+## The six axial direction vectors for neighbour lookup.
+const DIRECTIONS: Array[Vector2i] = [
+	Vector2i( 1,  0), Vector2i( 1, -1), Vector2i( 0, -1),
+	Vector2i(-1,  0), Vector2i(-1,  1), Vector2i( 0,  1),
+]
+
 # Dictionary<Vector2i, HexTile> — axial key → tile node
 var _tiles: Dictionary = {}
 
@@ -61,12 +67,6 @@ func world_to_axial(world_pos: Vector3) -> Vector2i:
 	var fr: float = (-1.0 / 3.0 * world_pos.x + sqrt(3.0) / 3.0 * world_pos.z) / s
 	return _axial_round(fq, fr)
 
-
-## The six axial direction vectors for neighbour lookup.
-const DIRECTIONS: Array[Vector2i] = [
-	Vector2i( 1,  0), Vector2i( 1, -1), Vector2i( 0, -1),
-	Vector2i(-1,  0), Vector2i(-1,  1), Vector2i( 0,  1),
-]
 
 
 ## Return all existing neighbour tiles of (q, r).

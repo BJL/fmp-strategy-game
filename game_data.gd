@@ -2,6 +2,52 @@
 class_name GameData
 
 # ---------------------------------------------------------------------------
+# Factions
+# ---------------------------------------------------------------------------
+enum Faction {
+	RED,
+	BLUE,
+	GREEN,
+	YELLOW,
+}
+
+## Number of units each faction starts with.
+const UNITS_PER_FACTION: int = 3
+
+## Hit-points every unit starts with.
+const UNIT_MAX_HP: int = 10
+
+## Damage dealt per successful hit.
+const COMBAT_DAMAGE: int = 1
+
+## Probability (0–1) that a single attack roll lands.
+const COMBAT_HIT_CHANCE: float = 0.65
+
+## Albedo colour for each faction's unit capsule.
+const FACTION_COLORS: Dictionary = {
+	Faction.RED:    Color(0.90, 0.15, 0.15),
+	Faction.BLUE:   Color(0.20, 0.40, 0.95),
+	Faction.GREEN:  Color(0.15, 0.75, 0.20),
+	Faction.YELLOW: Color(0.90, 0.80, 0.10),
+}
+
+## Display name for each faction.
+const FACTION_NAMES: Dictionary = {
+	Faction.RED:    "Red",
+	Faction.BLUE:   "Blue",
+	Faction.GREEN:  "Green",
+	Faction.YELLOW: "Yellow",
+}
+
+## Colour used in the HUD label for each faction.
+const FACTION_HUD_COLORS: Dictionary = {
+	Faction.RED:    "#e84040",
+	Faction.BLUE:   "#4070f0",
+	Faction.GREEN:  "#30c040",
+	Faction.YELLOW: "#e8cc20",
+}
+
+# ---------------------------------------------------------------------------
 # Terrain types
 # ---------------------------------------------------------------------------
 enum TerrainType {

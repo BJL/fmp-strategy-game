@@ -48,13 +48,15 @@ func _horizon_glow(hour: int) -> float:
 
 ## Phase name for a given hour.
 func _phase_name(hour: int) -> String:
-	if hour < 6:  return "Night"
-	if hour < 8:  return "Dawn"
-	if hour < 11: return "Morning"
-	if hour < 14: return "Noon"
-	if hour < 17: return "Afternoon"
-	if hour < 20: return "Dusk"
-	return "Night"
+	var p: String
+	if hour < 6:       p = "Night"
+	elif hour < 8:     p = "Dawn"
+	elif hour < 11:    p = "Morning"
+	elif hour < 14:    p = "Noon"
+	elif hour < 17:    p = "Afternoon"
+	elif hour < 19:    p = "Dusk"
+	else:              p = "Night"
+	return p
 
 
 ## Apply lighting and sky values for the given hour (0–23).

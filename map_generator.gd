@@ -6,6 +6,9 @@
 class_name MapGenerator
 extends RefCounted
 
+## Probability that an eligible tile (level 3–5) receives a building.
+const BUILDING_CHANCE: float = 0.35
+
 var _noise_elevation: FastNoiseLite
 var _noise_moisture: FastNoiseLite
 
@@ -19,12 +22,14 @@ func _init() -> void:
 	_noise_moisture.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_noise_moisture.frequency  = 0.12
 
-
 ## Populate *grid* with tiles covering a hex disc of the given *radius*.
 ## Uses cube-coordinate constraint (q + r + s = 0) for a clean disc shape.
 func generate(grid: HexGrid, radius: int, map_seed: int = 0) -> void:
 	_noise_elevation.seed = map_seed
 	_noise_moisture.seed  = map_seed + 1337
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = map_seed + 7919
 
 	for q: int in range(-radius, radius + 1):
 		var r_min: int = maxi(-radius, -q - radius)
@@ -33,7 +38,9 @@ func generate(grid: HexGrid, radius: int, map_seed: int = 0) -> void:
 			var elev: float  = _noise_elevation.get_noise_2d(float(q), float(r))
 			var moist: float = _noise_moisture.get_noise_2d(float(q), float(r))
 			var lv: int = _elevation_to_level(elev)
-			grid.add_tile(q, r, _classify(lv, moist), lv)
+			var tile: HexTile = grid.add_tile(q, r, _classify(lv, moist), lv)
+			if lv >= 3 and rng.randf() < BUILDING_CHANCE:
+				tile.spawn_building(rng)
 
 
 # ---------------------------------------------------------------------------

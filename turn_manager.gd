@@ -5,11 +5,11 @@
 class_name TurnManager
 extends Node
 
-## Seconds between automatic turn advances (set to 0 to disable).
-const AUTO_TURN_SECONDS: float = 1.5
-
 signal turn_started(turn_number: int)
 signal turn_ended(turn_number: int)
+
+## Seconds between automatic turn advances (set to 0 to disable).
+const AUTO_TURN_SECONDS: float = 1.5
 
 var turn_number: int = 1
 
@@ -36,6 +36,11 @@ func end_turn() -> void:
 	turn_number += 1
 	print("[TurnManager] Turn %d" % turn_number)
 	turn_started.emit(turn_number)
+
+
+## Stop the auto-advance timer (called when the game is over).
+func pause() -> void:
+	_timer.stop()
 
 
 func _make_timer() -> Timer:

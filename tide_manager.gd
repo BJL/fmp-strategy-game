@@ -12,6 +12,9 @@
 class_name TideManager
 extends Node
 
+## Emitted only when the integer level actually changes.
+signal tide_updated(tide_level: int)
+
 ## Turns in one full day.
 const TURNS_PER_DAY: int           = 24
 ## Days per spring/neap cycle.
@@ -22,9 +25,6 @@ const TIDE_MEAN_LEVEL: float       = 0.5
 const NEAP_AMPLITUDE: float        = 0.5
 ## Half-amplitude at spring tide.
 const SPRING_AMPLITUDE: float      = 1.5
-
-## Emitted only when the integer level actually changes.
-signal tide_updated(tide_level: int)
 
 ## Current integer tide level (-1 … +2).
 var current_level: int = 0
@@ -59,11 +59,10 @@ func tide_label() -> String:
 	var next: int = _compute_level(_turn + 1)
 	if next > current_level:
 		return "Rising"
-	elif next < current_level:
+	if next < current_level:
 		return "Falling"
-	else:
-		var peak: int = _compute_level(_turn + TURNS_PER_DAY % 4)
-		return "High tide" if peak <= current_level else "Low tide"
+	var peak: int = _compute_level(_turn + TURNS_PER_DAY % 4)
+	return "High tide" if peak <= current_level else "Low tide"
 
 
 ## Turns until the next high-tide peak (local sine maximum).
@@ -94,6 +93,11 @@ func turns_until_low() -> int:
 ## Integer tide level at the next low-tide trough.
 func level_at_next_low() -> int:
 	return _compute_level(_turn + turns_until_low())
+
+
+## Predicted integer tide level *turns_ahead* turns in the future.
+func predicted_level(turns_ahead: int) -> int:
+	return _compute_level(_turn + turns_ahead)
 
 
 # ---------------------------------------------------------------------------

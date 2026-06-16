@@ -12,17 +12,30 @@ var terrain: GameData.TerrainType = GameData.TerrainType.PLAINS
 ## Determines the tile's world-space Y baseline: position.y = level * LEVEL_STEP.
 var level: int = 0
 
+## Building placed on this tile, or null if none.
+var building: Building = null
+
 # Kept for runtime interaction (highlighting, selection, etc.)
 var _mesh_instance: MeshInstance3D
 
 
 ## Initialise data and spawn the visual mesh.
-func setup(tile_q: int, tile_r: int, tile_terrain: GameData.TerrainType, tile_level: int = 0) -> void:
+func setup(
+		tile_q: int, tile_r: int,
+		tile_terrain: GameData.TerrainType, tile_level: int = 0) -> void:
 	q = tile_q
 	r = tile_r
 	terrain = tile_terrain
 	level = tile_level
 	_build_visual()
+
+
+## Spawn a building on this tile.  rng is provided by the caller for determinism.
+func spawn_building(rng: RandomNumberGenerator) -> void:
+	var base_y: float = level * GameData.LEVEL_STEP + GameData.TERRAIN_PILLAR_HEIGHT[terrain]
+	building = Building.new()
+	building.setup(base_y, rng)
+	add_child(building)
 
 
 ## Replace the tile's albedo (used for selection / highlight feedback).
